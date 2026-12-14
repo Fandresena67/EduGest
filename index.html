@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EduGest — application locale de gestion des étudiants avec AngularJS, LocalStorage et photos dans IndexedDB.">
+  <meta name="theme-color" content="#4f46e5">
+  <title>EduGest · Gestion des étudiants</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body ng-app="studentManager" ng-controller="MainController as vm" ng-class="{ 'nav-open': vm.menuOpen }">
+
+  <div class="app-shell" ng-cloak>
+    <aside class="app-sidebar" ng-class="{ 'is-open': vm.menuOpen }" aria-label="Navigation principale">
+      <div class="sidebar-brand">
+        <a class="brand" href="#/dashboard" ng-click="vm.closeMenu()">
+          <span class="brand__mark"><i class="bi bi-mortarboard-fill"></i></span>
+          <span class="brand__text">
+            <strong>{{ vm.appName }}</strong>
+            <small>Gestion des étudiants</small>
+          </span>
+        </a>
+        <button type="button" class="sidebar-close d-lg-none" ng-click="vm.closeMenu()" aria-label="Fermer le menu">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <p class="sidebar-section-label">Navigation</p>
+      <nav class="sidebar-nav">
+        <a class="sidebar-link"
+           ng-repeat="item in vm.navItems track by item.path"
+           ng-href="#{{ item.path }}"
+           ng-class="{ 'is-active': vm.isActive(item.path) }"
+           ng-click="vm.closeMenu()">
+          <i class="bi" ng-class="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-status" ng-class="{ 'is-off': !vm.storageAvailable }">
+          <i class="bi" ng-class="vm.storageAvailable ? 'bi-cloud-check-fill' : 'bi-cloud-slash-fill'"></i>
+          <div class="storage-status__text">
+            <strong>{{ vm.storageAvailable ? 'Stockage local actif' : 'Stockage indisponible' }}</strong>
+            <small>{{ vm.totalStudents }} étudiant(s) enregistré(s)</small>
+          </div>
+        </div>
+        <p class="sidebar-credit">{{ vm.appName }} · {{ vm.year }}</p>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" ng-if="vm.menuOpen" ng-click="vm.closeMenu()" aria-hidden="true"></div>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn d-lg-none" ng-click="vm.toggleMenu()"
+                  aria-label="Ouvrir le menu" aria-expanded="{{ vm.menuOpen }}">
+            <i class="bi" ng-class="vm.menuOpen ? 'bi-x-lg' : 'bi-list'"></i>
+          </button>
+          <div class="topbar-heading">
+            <p class="topbar-eyebrow">
+              <i class="bi bi-house-door"></i>
+              Accueil
+              <i class="bi bi-chevron-right"></i>
+              {{ vm.pageTitle }}
+            </p>
+            <p class="topbar-subtitle d-none d-sm-block">Plateforme locale de gestion des inscriptions</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="status-pill d-none d-xl-inline-flex">
+            <span class="status-pill__dot"></span>
+            Mode local
+          </span>
+          <span class="topbar-date d-none d-md-inline-flex">
+            <i class="bi bi-calendar3"></i>
+            {{ vm.todayLabel }}
+          </span>
+          <a class="btn btn-primary topbar-action" href="#/etudiants/nouveau">
+            <i class="bi bi-plus-lg"></i>
+            <span class="d-none d-sm-inline ms-2">Nouvel étudiant</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <div ng-view class="view-container"></div>
+      </main>
+
+      <footer class="app-footer">
+        <span><i class="bi bi-mortarboard-fill me-1"></i>{{ vm.appName }} — application locale de gestion des étudiants</span>
+        <span class="d-none d-md-inline-flex"><i class="bi bi-shield-lock me-1"></i>Données stockées dans ce navigateur</span>
+      </footer>
+    </div>
+  </div>
+
+  <app-toasts></app-toasts>
+  <app-confirm-dialog></app-confirm-dialog>
+
+  <noscript>
+    <div class="noscript-warning">
+      JavaScript doit être activé pour utiliser EduGest.
+    </div>
+  </noscript>
+
+  <script src="vendor/angular.min.js"></script>
+  <script src="vendor/angular-route.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+
+  <script src="js/app.js"></script>
+
+  <script src="js/services/storage.service.js"></script>
+  <script src="js/services/photo.service.js"></script>
+  <script src="js/services/toast.service.js"></script>
+  <script src="js/services/confirm.service.js"></script>
+  <script src="js/services/student.service.js"></script>
+  <script src="js/services/student-card.service.js"></script>
+
+  <script src="js/directives/unique-matricule.directive.js"></script>
+  <script src="js/directives/iso-date.directive.js"></script>
+  <script src="js/directives/confirm-dialog.directive.js"></script>
+  <script src="js/directives/app-toasts.directive.js"></script>
+  <script src="js/directives/student-avatar.directive.js"></script>
+  <script src="js/directives/photo-input.directive.js"></script>
+  <script src="js/directives/student-card-face.directive.js"></script>
+
+  <script src="js/controllers/main.controller.js"></script>
+  <script src="js/controllers/dashboard.controller.js"></script>
+  <script src="js/controllers/students.controller.js"></script>
+  <script src="js/controllers/student-form.controller.js"></script>
+  <script src="js/controllers/student-detail.controller.js"></script>
+  <script src="js/controllers/student-card.controller.js"></script>
+  <script src="js/controllers/card-verification.controller.js"></script>
+
+  <script src="js/views/dashboard.view.js"></script>
+  <script src="js/views/students.view.js"></script>
+  <script src="js/views/student-form.view.js"></script>
+  <script src="js/views/student-detail.view.js"></script>
+  <script src="js/views/student-card.view.js"></script>
+  <script src="js/views/card-verification.view.js"></script>
+</body>
+</html>
